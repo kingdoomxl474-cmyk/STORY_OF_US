@@ -13,7 +13,7 @@ $('go').onclick=async()=>{const {error}=await db.auth.signInWithPassword({email:
 $('out').onclick=async()=>{await db.auth.signOut();check()};
 let c;
 const say=t=>{$('msg').textContent=t;if(t)alert(t)};
-async function load(){const {data,error}=await db.from('content').select('data').eq('id',1).single();if(error)return say(error.message);c=data.data;c.media=c.media||[];c.memories=c.memories||[];draw()}
+async function load(){const {data,error}=await db.from('content').select('data').eq('id',1).single();if(error)return say(error.message);c=data.data;c.media=c.media||[];c.memories=c.memories||[];c.envelope=c.envelope||'';draw()}
 async function save(){const {error}=await db.from('content').update({data:c}).eq('id',1);say(error?error.message:'Saved.')}
 function field(o,k,label){const l=document.createElement('textarea');l.value=o[k];l.placeholder=label;l.style.cssText='width:100%;min-height:60px;font:inherit';l.oninput=()=>o[k]=l.value;$('ed').append(l)}
 function drop(label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=fn;return b}
@@ -22,7 +22,7 @@ function draw(){
  c.timeline.forEach((r,n)=>{r.forEach((_,k)=>field(r,k,'Timeline'));$('ed').append(drop('Delete entry above',()=>{c.timeline.splice(n,1);draw()}))});
  ['little','future'].forEach(s=>c[s].forEach(r=>r.forEach((_,k)=>field(r,k,s))));
  ['littleEnd','futureEnd'].forEach(s=>c[s].forEach((_,k)=>field(c[s],k,s)));
- field(c,'letter','Your letter');
+ field(c,'envelope','Sentence inside the envelope');field(c,'letter','Your letter');
  c.memories.forEach((_,n)=>{field(c.memories,n,'Written memory');$('ed').append(drop('Delete memory above',()=>{c.memories.splice(n,1);draw()}))});
  $('list').innerHTML='';
  c.media.forEach((f,n)=>$('list').append(drop(`Delete ${f.kind}: ${f.title}`,async()=>{if(!confirm('Delete this file?'))return;const {error}=await db.storage.from('media').remove([f.path]);if(error)return say(error.message);c.media.splice(n,1);await save();draw()})));
