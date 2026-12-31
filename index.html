@@ -1,0 +1,54 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Story of Us ♡</title><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"><style>*{box-sizing:border-box}body{margin:0;background:#fbf5ee;color:#5a3f52;font:500 19px/1.55 "Cormorant Garamond",serif;text-align:center}main,header{max-width:640px;margin:auto;padding:32px 18px}h1{font-size:2.7rem;line-height:1.1}h2{margin-top:56px}button,input,a.b{font:inherit;min-height:50px;border-radius:30px;border:1px solid #d9b8cb;padding:10px 24px;margin:6px;background:#fff;color:inherit}button{background:#f4cfdc}button:disabled{background:#eee6f4}.card{position:relative;background:#fffdf9;border:1px solid #ecdbe2;box-shadow:0 8px 22px #7a4a6a1f;padding:26px 18px;margin:24px 0;white-space:pre-line}.card:before{content:"";position:absolute;top:-10px;left:38%;width:24%;height:20px;background:#d9ccefb0;transform:rotate(-3deg)}.clock{display:flex;justify-content:center;gap:8px}.clock div{background:#fff;border:1px solid #ecdbe2;padding:10px 4px;width:74px;font-size:1rem}.clock b{display:block;font-size:2rem}[hidden]{display:none!important}#site{animation:in 1.2s}@keyframes in{from{opacity:0}}@media(prefers-reduced-motion:reduce){#site{animation:none}}</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script>
+<style>.pol{background:#fff;padding:10px 10px 28px;box-shadow:0 6px 18px #5a3f5233;margin:14px;display:inline-block;max-width:90%}img,video{max-width:100%;display:block;margin:auto}.drawer{background:#c9a48a;border:14px solid #a97f68;border-radius:8px;box-shadow:inset 0 8px 20px #0006;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px;min-height:180px}.drawer button{padding:14px 4px 4px;border-radius:2px 14px 2px 2px;background:#fbf0d9;margin:0;min-width:0}.drawer img{aspect-ratio:1;object-fit:cover;width:100%}dialog{border:0;background:#fffdf9;max-width:94vw;text-align:center}dialog[open]{animation:up .6s}@keyframes up{from{transform:translateY(60vh) scale(.3)}}.records{display:flex;flex-wrap:wrap;justify-content:center}.records button,#disc{width:110px;height:110px;border-radius:50%;border:0;color:#fff;font-size:15px;overflow:hidden;background:repeating-radial-gradient(#222 0 3px,#3a3339 4px 5px)}#disc{width:190px;height:190px;margin:auto;border:60px solid transparent;background-clip:border-box;box-shadow:0 0 0 8px #d9ccef}.spin{animation:spin 3s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}audio{width:100%}#env{width:240px;height:160px;border-radius:6px;background:linear-gradient(160deg,transparent 49%,#e9a9c0 50%,transparent 51%),#f4cfdc;font-size:2rem}.timeline .card{margin-left:24px;border-left:4px solid #e9a9c0}</style>
+<script>
+async function extras(c){
+ const m=c.media||[];
+ if(m.length){const {data}=await db.storage.from('media').createSignedUrls(m.map(f=>f.path),3600);(data||[]).forEach((u,k)=>m[k].url=u.signedUrl)}
+ const of=k=>m.filter(f=>f.kind===k);
+ const show=f=>f.text?`<div class="card">${esc(f.text)}</div>`:`<figure class="pol">${f.type.startsWith('video')?`<video controls playsinline src="${f.url}"></video>`:`<img loading="lazy" src="${f.url}">`}<figcaption>${esc(f.title)} ${esc(f.date||'')}</figcaption></figure>`;
+ const d=of('drawer'),v=of('voice'),s=of('secret').pop();
+ $('extra').innerHTML=`<h2>Secret Surprise ♡</h2><button id="env">♡</button><div id="sec"></div><h2>Random Memory</h2><button id="rnd">SHOW ME A MEMORY</button><div id="mem"></div><h2>Our Box of Memories ♡</h2><div class="drawer">${d.map((f,k)=>`<button data-k="${k}"><img src="${f.url}" alt="${esc(f.title)}"></button>`).join('')}</div><dialog id="dlg"><div id="big"></div><button id="x">Close</button></dialog><h2>Your Voice, My Favorite Sound ♡</h2><div id="disc"></div><p id="now"></p><audio id="au" controls></audio><div class="records">${v.map((f,k)=>`<button data-v="${k}">${esc(f.title)}<br>${esc(f.date||'')}</button>`).join('')}</div><h2>Our Photo Gallery</h2><div>${of('gallery').map(show).join('')}</div>`;
+ $('env').onclick=()=>{$('env').hidden=true;$('sec').innerHTML=s?show(s):'<p>No photo yet.</p>'};
+ const pool=[...of('memory'),...(c.memories||[]).filter(Boolean).map(text=>({text}))];
+ $('rnd').onclick=()=>$('mem').innerHTML=pool.length?show(pool[Math.random()*pool.length|0]):'<p>No memories yet.</p>';
+ document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{$('big').innerHTML=show(d[b.dataset.k]);$('dlg').showModal()});
+ $('x').onclick=()=>$('dlg').close();
+ const au=$('au'),disc=$('disc');
+ au.onplay=()=>disc.classList.add('spin');au.onpause=au.onended=()=>disc.classList.remove('spin');
+ document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const f=v[b.dataset.v];au.src=f.url;$('now').textContent=f.title;au.play()});
+}
+</script>
+<header id="gate"><p>FOR MY LITTLE LADY, J</p><h1>The Story of Us ♡</h1><p><i>„Komm herein und entdecke selbst, wie wunderschön du bist.“ ♡</i></p><div class="clock" id="count"></div><p><button id="open" disabled>🔒 LOCKED</button></p><p id="msg"></p></header>
+<main id="site" hidden></main>
+<script>
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY),$=i=>document.getElementById(i);
+const preview=location.search.includes('preview');
+const clock=ms=>{let s=Math.max(0,Math.floor(ms/1000));return [['Days',s/86400],['Hours',s/3600%24],['Minutes',s/60%60],['Seconds',s%60]].map(([n,v])=>`<div><b>${Math.floor(v)}</b>${n}</div>`).join('')};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
+const card=(h,p)=>`<div class="card"><h3>${esc(h)}</h3>${esc(p)}</div>`;
+const later=t=>`<h2>${t}</h2><div class="card">Coming in the next phase.</div>`;
+async function show(){
+ const {data,error}=await db.from('content').select('data').eq('id',1).maybeSingle();
+ if(!data){$('msg').textContent=error?'Could not load. Please try again.':'Still locked.';return}
+ const c=data.data;
+ $('site').innerHTML='<h2>Time Since We Met</h2><div class="clock" id="met"></div><h2>Our Story ♡</h2><div class="timeline">'+c.timeline.map(([d,t,x])=>card(t,d+'\n'+x)).join('')
+ +'</div><h2>Little Things About You ♡</h2>'+c.little.map(([t,x],i)=>`<details class="card"><summary>0${i+1} — ${esc(t)}</summary>${esc(x)}</details>`).join('')+card(...c.littleEnd)
+ +'<h2>Our Future ♡</h2>'+c.future.map(a=>card(...a)).join('')+card(...c.futureEnd)
+ +'<div id="extra"></div>'+card('A letter for you ♡',c.letter);
+ $('gate').hidden=true;$('site').hidden=false;scrollTo(0,0);tick();extras(c);
+}
+let target,skew=0;
+function tick(){
+ if($('met'))$('met').innerHTML=clock(Date.now()+skew-Date.parse('2025-07-10T00:00:00+03:00'));
+ if(!target)return;
+ const left=target-Date.now()-skew;$('count').innerHTML=clock(left);
+ if(left<=0){$('open').disabled=false;$('open').textContent='OPEN MY HEART ♡'}
+}
+$('open').onclick=show;
+(async()=>{
+ const [a,b]=await Promise.all([db.rpc('release_at'),db.rpc('server_now')]);
+ if(a.error||b.error){$('msg').textContent='Could not connect. Please refresh.';return}
+ target=Date.parse(a.data);skew=Date.parse(b.data)-Date.now();tick();setInterval(tick,1000);
+ if(preview&&(await db.rpc('is_admin')).data)show();
+})();
+</script>

@@ -1,0 +1,47 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Story of Us ♡</title><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet"><style>*{box-sizing:border-box}body{margin:0;background:#fbf5ee;color:#5a3f52;font:500 19px/1.55 "Cormorant Garamond",serif;text-align:center}main,header{max-width:640px;margin:auto;padding:32px 18px}h1{font-size:2.7rem;line-height:1.1}h2{margin-top:56px}button,input,a.b{font:inherit;min-height:50px;border-radius:30px;border:1px solid #d9b8cb;padding:10px 24px;margin:6px;background:#fff;color:inherit}button{background:#f4cfdc}button:disabled{background:#eee6f4}.card{position:relative;background:#fffdf9;border:1px solid #ecdbe2;box-shadow:0 8px 22px #7a4a6a1f;padding:26px 18px;margin:24px 0;white-space:pre-line}.card:before{content:"";position:absolute;top:-10px;left:38%;width:24%;height:20px;background:#d9ccefb0;transform:rotate(-3deg)}.clock{display:flex;justify-content:center;gap:8px}.clock div{background:#fff;border:1px solid #ecdbe2;padding:10px 4px;width:74px;font-size:1rem}.clock b{display:block;font-size:2rem}[hidden]{display:none!important}#site{animation:in 1.2s}@keyframes in{from{opacity:0}}@media(prefers-reduced-motion:reduce){#site{animation:none}}</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script>
+<style>input,select,button{max-width:100%}input[type=file]{width:100%}#list button,#ed button{font-size:16px;overflow-wrap:anywhere}</style><main><h1>Private room</h1>
+<div id="login"><input id="email" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password"><button id="go">Sign in</button></div>
+<div id="dash" hidden><p><a class="b" href="index.html?preview">Preview the website</a></p><h2>Upload</h2><select id="kind"><option value="drawer">Box of Memories</option><option value="gallery">Gallery</option><option value="voice">Voice note</option><option value="secret">Secret photo</option><option value="memory">Random memory</option></select><input id="title" placeholder="Title or caption"><input id="date" placeholder="Date (optional)"><input id="files" type="file" multiple accept="image/*,video/*,audio/*"><button id="up">Upload</button><div id="list"></div><h2>Text</h2><div id="ed"></div><button id="addT">Add timeline entry</button><button id="addM">Add written memory</button><button id="save">Save text</button><button id="out">Sign out</button></div><p id="msg"></p></main>
+<script>
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY),$=i=>document.getElementById(i);
+async function check(){
+ const ok=(await db.rpc('is_admin')).data===true;
+ $('dash').hidden=!ok;$('login').hidden=ok;if(ok)load();
+ if(!ok&&(await db.auth.getSession()).data.session){await db.auth.signOut();$('msg').textContent='This account is not an admin.'}
+}
+$('go').onclick=async()=>{const {error}=await db.auth.signInWithPassword({email:$('email').value,password:$('pw').value});$('msg').textContent=error?error.message:'';check()};
+$('out').onclick=async()=>{await db.auth.signOut();check()};
+let c;
+const say=t=>{$('msg').textContent=t;if(t)alert(t)};
+async function load(){const {data,error}=await db.from('content').select('data').eq('id',1).single();if(error)return say(error.message);c=data.data;c.media=c.media||[];c.memories=c.memories||[];draw()}
+async function save(){const {error}=await db.from('content').update({data:c}).eq('id',1);say(error?error.message:'Saved.')}
+function field(o,k,label){const l=document.createElement('textarea');l.value=o[k];l.placeholder=label;l.style.cssText='width:100%;min-height:60px;font:inherit';l.oninput=()=>o[k]=l.value;$('ed').append(l)}
+function drop(label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=fn;return b}
+function draw(){
+ $('ed').innerHTML='';
+ c.timeline.forEach((r,n)=>{r.forEach((_,k)=>field(r,k,'Timeline'));$('ed').append(drop('Delete entry above',()=>{c.timeline.splice(n,1);draw()}))});
+ ['little','future'].forEach(s=>c[s].forEach(r=>r.forEach((_,k)=>field(r,k,s))));
+ ['littleEnd','futureEnd'].forEach(s=>c[s].forEach((_,k)=>field(c[s],k,s)));
+ field(c,'letter','Your letter');
+ c.memories.forEach((_,n)=>{field(c.memories,n,'Written memory');$('ed').append(drop('Delete memory above',()=>{c.memories.splice(n,1);draw()}))});
+ $('list').innerHTML='';
+ c.media.forEach((f,n)=>$('list').append(drop(`Delete ${f.kind}: ${f.title}`,async()=>{if(!confirm('Delete this file?'))return;const {error}=await db.storage.from('media').remove([f.path]);if(error)return say(error.message);c.media.splice(n,1);await save();draw()})));
+}
+async function shrink(f){if(!f.type.startsWith('image/'))return f;try{const b=await createImageBitmap(f),r=Math.min(1,1600/Math.max(b.width,b.height)),v=document.createElement('canvas');v.width=b.width*r;v.height=b.height*r;v.getContext('2d').drawImage(b,0,0,v.width,v.height);return await new Promise(ok=>v.toBlob(ok,'image/jpeg',.85))}catch{return f}}
+$('up').onclick=async()=>{
+ $('up').disabled=true;
+ for(const f of $('files').files){
+  $('msg').textContent='Uploading '+f.name;
+  const body=await shrink(f),path=crypto.randomUUID();
+  const {error}=await db.storage.from('media').upload(path,body,{contentType:body.type||f.type});
+  if(error){say(error.message);break}
+  c.media.push({path,type:body.type||f.type,kind:$('kind').value,title:$('title').value||f.name.replace(/\.\w+$/,''),date:$('date').value});
+  await save();
+ }
+ $('up').disabled=false;$('files').value='';draw();
+};
+$('save').onclick=save;
+$('addT').onclick=()=>{c.timeline.push(['','','']);draw()};
+$('addM').onclick=()=>{c.memories.push('');draw()};
+check();
+</script>
