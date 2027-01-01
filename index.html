@@ -65,7 +65,6 @@ function pages(d){
  ...mem(2),
  ()=>'<h2>Secret Surprise ♡</h2><button id="sb">✉ ♡</button><div id="sec"></div><h2>Random Memory</h2><button id="rnd">SHOW ME A MEMORY</button><div id="mem"></div>',
  ...mem(3),
- ...of('gallery').map((f,i,a)=>()=>`<h2>Our Photo Gallery</h2><p>${i+1} / ${a.length}</p>`+pic(f)),
  ()=>'<h2>A letter for you ♡</h2><div class="card">'+esc(c.letter)+'</div>'];
  let n=0;
  d.innerHTML='<div class="page"></div><div><button id="pr">‹ Back</button><button id="nx"></button></div>';
