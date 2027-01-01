@@ -28,7 +28,7 @@
 .drawer .file{width:48px;height:170px;min-height:0;padding:22px 0 8px;margin:8px 0 0;border:1px solid #8d634b;border-radius:4px 4px 0 0;background:linear-gradient(90deg,#e9c9a0,#fbe6c4 40%,#e2bd8f);position:relative;writing-mode:vertical-rl;font-size:15px;overflow:hidden;white-space:nowrap;box-shadow:3px 0 6px #0004}
 .drawer .file:before{content:"";position:absolute;top:7px;left:19px;width:10px;height:10px;border-radius:50%;background:#7d1f3a}
 @media(prefers-reduced-motion:reduce){.wake,.big,.spin{animation:none}}</style>
-<header id="gate"><p>FOR MY LITTLE LADY, J</p><h1>The Story of Us ♡</h1><p><i>„Komm herein und entdecke selbst, wie wunderschön du bist.“ ♡</i></p><div class="clock" id="count"></div><p><button id="open" disabled>🔒 LOCKED</button></p><p id="msg"></p></header>
+<header id="gate"><p>FOR MY LITTLE LADY, J</p><h1>The Story of Us ♡</h1><p><i>„Komm herein und entdecke selbst, wie wunderschön du bist.“ ♡</i></p><p><button id="open">OPEN MY HEART ♡</button></p><p id="msg"></p></header>
 <main id="site" hidden><h1>The Story of Us ♡</h1><div id="desk"><button class="obj" id="vin" aria-label="Voice player"></button><button class="obj" id="book" aria-label="Book"><span class="lock"></span>♡</button><button class="obj" id="box" aria-label="Photo box"></button></div></main>
 <script>
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY),$=i=>document.getElementById(i);
@@ -105,15 +105,12 @@ async function show(){
 }
 function tick(){
  if($('met'))$('met').innerHTML=clock(Date.now()+skew-Date.parse('2025-07-10T00:00:00+03:00'));
- if(!target)return;
- const left=target-Date.now()-skew;$('count').innerHTML=clock(left);
- if(left<=0){$('open').disabled=false;$('open').textContent='OPEN MY HEART ♡'}
 }
 $('open').onclick=show;
 (async()=>{
- const [a,b]=await Promise.all([db.rpc('release_at'),db.rpc('server_now')]);
- if(a.error||b.error){$('msg').textContent='Could not connect. Please refresh.';return}
- target=Date.parse(a.data);skew=Date.parse(b.data)-Date.now();tick();setInterval(tick,1000);
+ const b=await db.rpc('server_now');
+ if(b.error){$('msg').textContent='Could not connect. Please refresh.';return}
+ skew=Date.parse(b.data)-Date.now();tick();setInterval(tick,1000);
  if(preview&&(await db.rpc('is_admin')).data)show();
 })();
 </script>
